@@ -52,6 +52,10 @@ export function setupHooks(context: InitialContext): void {
   const statsOptions = getStatsOptions(context);
 
   const invalid = (): void => {
+    if (context.stats == null) {
+      return;
+    }
+
     // We are now in invalid state.
     context.stats = null;
 
@@ -103,4 +107,5 @@ export function setupHooks(context: InitialContext): void {
 
   hooks.done.tap(PLUGIN_NAME, done);
   hooks.invalid.tap(PLUGIN_NAME, invalid);
+  hooks.watchRun.tap(PLUGIN_NAME, invalid);
 }
