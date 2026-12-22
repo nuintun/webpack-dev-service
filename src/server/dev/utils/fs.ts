@@ -3,7 +3,7 @@
  */
 
 import webpack from 'webpack';
-import { PathLike, Stats } from 'node:fs';
+import { PathLike } from 'node:fs';
 import { createFsFromVolume, Volume } from 'memfs';
 
 type Position = number | bigint | null;
@@ -43,7 +43,7 @@ export function createMemfs(): FileSystem {
  * @param fs The file system to used.
  * @param path The file path.
  */
-export function stat(fs: FileSystem, path: string): Promise<Stats | null> {
+export function stat(fs: FileSystem, path: string) {
   return new Promise(resolve => {
     fs.stat(path, (error, stats) => {
       resolve(error != null ? null : (stats ?? null));
