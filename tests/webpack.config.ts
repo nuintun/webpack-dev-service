@@ -31,7 +31,7 @@ const HTTP_CLIENT_ERROR_CODES = new Set([
   'ERR_STREAM_PREMATURE_CLOSE' // Stream closed before finishing.
 ]);
 
-const entryHTML = resolve('wwwroot/index.html');
+const entryHTML = resolve('wwwroot/public/index.html');
 
 function createMemfs() {
   const volume = new Volume();
@@ -43,7 +43,7 @@ const html = {
   xhtml: true,
   minify: false,
   title: 'Webpack',
-  filename: entryHTML,
+  filename: 'index.html',
   template: resolve('index.ejs'),
   templateParameters: { lang: 'en' },
   favicon: resolve('src/images/favicon.ico'),
