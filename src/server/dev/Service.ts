@@ -3,7 +3,7 @@
  */
 
 import { Context } from 'koa';
-import { Stats } from 'node:fs';
+import { IStatsFs } from 'memfs';
 import { ReadStream } from './ReadStream';
 import { isFunction } from '/server/utils';
 import { FileSystem, stat } from './utils/fs';
@@ -20,11 +20,11 @@ interface IgnoreFunction {
 }
 
 interface HighWaterMarkFunction {
-  (path: string, stats: Stats): Promise<number> | number;
+  (path: string, stats: IStatsFs): Promise<number> | number;
 }
 
 interface HeadersFunction {
-  (path: string, stats: Stats): Promise<Headers | void> | Headers | void;
+  (path: string, stats: IStatsFs): Promise<Headers | void> | Headers | void;
 }
 
 export interface Options {
@@ -79,7 +79,7 @@ export class Service {
    * @param path The file path.
    * @param stats The file stats.
    */
-  async #setupHeaders({ response }: Context, path: string, stats: Stats): Promise<void> {
+  async #setupHeaders({ response }: Context, path: string, stats: IStatsFs): Promise<void> {
     const options = this.#options;
 
     // Set status.
