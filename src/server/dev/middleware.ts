@@ -16,7 +16,7 @@ type FileServices = {
 
 function getFileServices(context: Context, stats: UnionStats): FileServices {
   const { options } = context;
-  const paths = getPaths(stats);
+  const paths = getPaths(stats, context.compiler);
   const services: FileService[] = [];
 
   // Get the file services.
@@ -48,7 +48,7 @@ export async function middleware(context: Context): Promise<Middleware> {
     const { stats } = context;
 
     if (stats != null) {
-      const paths = getPaths(stats);
+      const paths = getPaths(stats, context.compiler);
 
       if (
         paths.length !== fileServices.paths.length ||
