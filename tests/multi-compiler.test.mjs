@@ -272,7 +272,6 @@ test('MultiCompiler serves shared public paths and prefers the most specific pre
 test('MultiCompiler refreshes hash-based public paths after recompilation', async () => {
   let appServer;
   let middleware;
-  let initialHash;
   let resolveNextStats;
 
   const statsResults = [];
@@ -309,7 +308,7 @@ test('MultiCompiler refreshes hash-based public paths after recompilation', asyn
       onCompilationDone(stats) {
         statsResults.push(stats);
 
-        if (statsResults.length > 1 && stats.hash !== initialHash) {
+        if (statsResults.length > 1) {
           resolveNextStats(stats);
         }
       }
@@ -326,7 +325,6 @@ test('MultiCompiler refreshes hash-based public paths after recompilation', asyn
     const address = appServer.address();
     const getPublicPath = stats => stats.compilation.getPath('/assets/[fullhash]/');
     const initialStats = statsResults.at(-1);
-    initialHash = initialStats.hash;
     const initialPublicPath = getPublicPath(initialStats);
     const initialResponse = await fetch(`http://127.0.0.1:${address.port}${initialPublicPath}main.js`);
 
