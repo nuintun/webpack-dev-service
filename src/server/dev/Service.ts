@@ -2,12 +2,12 @@
  * @module Service
  */
 
-import createETag from 'etag';
 import { Context } from 'koa';
 import { Stats } from 'node:fs';
 import { ReadStream } from './ReadStream';
 import { isFunction } from '/server/utils';
 import { FileSystem, stat } from './utils/fs';
+import { createETag } from './utils/http';
 import { extname, join, resolve } from 'node:path';
 import { hasTrailingSlash, isOutRoot, unixify } from './utils/path';
 import { isConditionalGET, isPreconditionFailed, parseRanges } from './utils/http';
@@ -60,7 +60,7 @@ export class Service {
    */
   constructor(root: string, publicPath: string, options: Options) {
     this.#root = unixify(resolve(root));
-    this.#publicPath = publicPath.endsWith('/') ? publicPath : publicPath + '/';
+    this.#publicPath = publicPath.endsWith('/') ? publicPath : `${publicPath}/`;
 
     const { ignore, headers, highWaterMark = 65536 } = options;
 
@@ -93,7 +93,7 @@ export class Service {
     const headers = await options.headers(path, stats);
 
     // If headers not empty, set headers.
-    if (headers) {
+    if (headers != null) {
       response.set(headers);
     }
 
@@ -202,10 +202,8 @@ export class Service {
 
     // Head request.
     if (request.method === 'HEAD') {
-      // Set Content-Length.
+      // Set Content-Length, koa keeps it and sends no body for HEAD.
       response.length = stats.size;
-      // Set body null
-      response.body = null;
 
       // File found.
       return true;
@@ -216,16 +214,12 @@ export class Service {
 
     // 416
     if (ranges === -1) {
-      // Set Content-Range.
-      response.set('Content-Range', `bytes */${stats.size}`);
-
-      // Unsatisfiable 416.
-      return context.throw(416);
-    }
-
-    // 400.
-    if (ranges === -2) {
-      return context.throw(400);
+      // koa strips all response headers on error, pass Content-Range via err.headers.
+      return context.throw(416, {
+        headers: {
+          'Content-Range': `bytes */${stats.size}`
+        }
+      });
     }
 
     // Set response body.

@@ -3,7 +3,7 @@
  */
 
 import webpack from 'webpack';
-import { UnionCompiler } from './interface';
+import { StatsOptions, UnionCompiler } from './interface';
 
 const { toString } = Object.prototype;
 
@@ -22,7 +22,7 @@ export function isFunction(value: unknown): value is Function {
 }
 
 export function assertPublicPath(compiler: UnionCompiler): never | void {
-  const compilers = getCompilers(compiler).filter(({ platform }) => platform == null || platform.web);
+  const compilers = getWebCompilers(compiler);
 
   for (const { options } of compilers) {
     if (isFunction(options.output.publicPath)) {
@@ -31,12 +31,24 @@ export function assertPublicPath(compiler: UnionCompiler): never | void {
   }
 }
 
-export function getCompilers(compiler: UnionCompiler): webpack.Compiler[] {
+export function getWebCompilers(compiler: UnionCompiler): webpack.Compiler[] {
   if (isMultiCompiler(compiler)) {
-    return compiler.compilers;
+    return compiler.compilers.filter(compiler => compiler.platform.web);
   }
 
-  return [compiler];
+  return compiler.platform.web ? [compiler] : [];
+}
+
+export function toStatsPreset(stats?: StatsOptions): rspack.StatsOptions {
+  if (stats == null) {
+    return { preset: 'normal' };
+  } else if (isString(stats)) {
+    return { preset: stats };
+  } else if (isBoolean(stats)) {
+    return stats ? { preset: 'normal' } : { preset: 'none' };
+  }
+
+  return stats;
 }
 
 export function isMultiCompiler(compiler: UnionCompiler): compiler is webpack.MultiCompiler {

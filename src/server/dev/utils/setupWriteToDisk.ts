@@ -2,12 +2,12 @@
  * @module setupWriteToDisk
  */
 
-import webpack from 'webpack';
 import { dirname } from 'node:path';
+import webpack from 'webpack';
 import { mkdir, writeFile } from 'node:fs';
 import { GetProp } from '/server/interface';
 import { InitialContext, Options } from '/server/dev/interface';
-import { getCompilers, isFunction, PLUGIN_NAME } from '/server/utils';
+import { getWebCompilers, isFunction, PLUGIN_NAME } from '/server/utils';
 
 function getCompilerName({ options: { name } }: webpack.Compiler): string {
   return `compiler ${name ? `${name}: ` : ''}`;
@@ -20,7 +20,7 @@ function isAllowWrite(targetPath: string, filter?: GetProp<Options, 'writeToDisk
 export function setupWriteToDisk(context: InitialContext): void {
   const { logger, options } = context;
   const { writeToDisk: filter } = options;
-  const compilers = getCompilers(context.compiler);
+  const compilers = getWebCompilers(context.compiler);
 
   for (const compiler of compilers) {
     compiler.hooks.assetEmitted.tapAsync(PLUGIN_NAME, (_file, { targetPath, content }, callback) => {

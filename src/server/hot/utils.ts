@@ -2,9 +2,9 @@
  * @module utils
  */
 
-import webpack from 'webpack';
 import { Context } from 'koa';
-import { isBoolean, isString } from '/server/utils';
+import webpack from 'webpack';
+import { toStatsPreset } from '/server/utils';
 import { NormalizedOptions, Options } from './interface';
 
 export const BASE_URL = 'wss://127.0.0.1';
@@ -35,16 +35,8 @@ export function hasIssues<T>(issues: ArrayLike<T> | undefined): boolean {
 }
 
 export function getStatsOptions(compiler: webpack.Compiler): webpack.StatsOptions {
-  let statsOptions = compiler.options.stats;
-
-  if (isString(statsOptions)) {
-    statsOptions = { preset: statsOptions };
-  } else if (isBoolean(statsOptions)) {
-    statsOptions = statsOptions ? { preset: 'normal' } : { preset: 'none' };
-  }
-
   return {
-    ...statsOptions,
+    ...toStatsPreset(compiler.options.stats),
     all: false,
     hash: true,
     colors: true,

@@ -4,18 +4,12 @@
 
 import webpack from 'webpack';
 import supportsColor from 'supports-color';
-import { InitialContext } from '/server/dev/interface';
 import { StatsOptions, UnionStats } from '/server/interface';
-import { isBoolean, isMultiCompiler, isString, PLUGIN_NAME } from '/server/utils';
+import { InitialContext } from '/server/dev/interface';
+import { isMultiCompiler, PLUGIN_NAME, toStatsPreset } from '/server/utils';
 
 function normalizeStatsOptions(statsOptions?: StatsOptions): webpack.StatsOptions {
-  if (statsOptions == null) {
-    return { preset: 'normal' };
-  } else if (isString(statsOptions)) {
-    return { preset: statsOptions };
-  } else if (isBoolean(statsOptions)) {
-    return statsOptions ? { preset: 'normal' } : { preset: 'none' };
-  }
+  statsOptions = toStatsPreset(statsOptions);
 
   if (statsOptions.colors == null) {
     const { stdout, stderr } = supportsColor;

@@ -50,8 +50,7 @@ export function getPaths(stats: UnionStats): PathsItem[] {
 
   // Get the paths.
   for (const { compilation } of childStats) {
-    // Skip non-web compilers when platform information is available.
-    if (compilation.compiler.platform != null && !compilation.compiler.platform.web) {
+    if (!compilation.compiler.platform.web) {
       continue;
     }
 

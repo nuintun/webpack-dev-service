@@ -2,8 +2,8 @@
  * @module client
  */
 
-import webpack from 'webpack';
 import { emit } from './events';
+import webpack from 'webpack';
 import { Overlay } from './ui/Overlay';
 import { Progress } from './ui/Progress';
 import { GetProp } from '/server/interface';
@@ -118,7 +118,7 @@ export function createClient(options: Options): void {
     ws.onmessage = (message: MessageEvent<string>): void => {
       const parsed = parseMessage(message);
 
-      if (parsed) {
+      if (parsed != null) {
         const { action, payload } = parsed;
 
         switch (action) {
