@@ -22,7 +22,7 @@ export function isFunction(value: unknown): value is Function {
 }
 
 export function assertPublicPath(compiler: UnionCompiler): never | void {
-  const compilers = getCompilers(compiler);
+  const compilers = getCompilers(compiler).filter(({ platform }) => platform == null || platform.web);
 
   for (const { options } of compilers) {
     if (isFunction(options.output.publicPath)) {
