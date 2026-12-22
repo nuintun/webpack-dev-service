@@ -293,6 +293,9 @@ test('MultiCompiler refreshes hash-based public paths after recompilation', asyn
       target: 'web',
       context: root,
       mode: 'development',
+      watchOptions: {
+        aggregateTimeout: 200
+      },
       output: {
         path: outputPath,
         filename: 'main.js',
