@@ -5,11 +5,11 @@
 import { Middleware } from 'koa';
 import { Service } from './Service';
 import { decodeURI } from './utils/http';
-import { getPaths } from './utils/paths';
 import { UnionStats } from '/server/interface';
 import { Context, FileService } from './interface';
+import { getPaths, PathsItem } from './utils/paths';
 
-function getStats(context: Context) {
+function getStats(context: Context): UnionStats | Promise<UnionStats> {
   if (context.stats != null) {
     return context.stats;
   }
@@ -19,7 +19,7 @@ function getStats(context: Context) {
   });
 }
 
-function createServices(context: Context, paths: ReturnType<typeof getPaths>): FileService[] {
+function createServices(context: Context, paths: PathsItem[]): FileService[] {
   const { options } = context;
   const services: FileService[] = [];
 
@@ -47,10 +47,7 @@ function createFileServicesGetter(context: Context, stats: UnionStats): () => Fi
         nextPaths.some(([nextOutputPath, nextPublicPath], index) => {
           const [currentOutputPath, currentPublicPath] = paths[index];
 
-          return (
-            nextOutputPath !== currentOutputPath ||
-            nextPublicPath !== currentPublicPath
-          );
+          return nextOutputPath !== currentOutputPath || nextPublicPath !== currentPublicPath;
         })
       ) {
         paths = nextPaths;

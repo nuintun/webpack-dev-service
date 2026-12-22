@@ -5,7 +5,7 @@
 import webpack from 'webpack';
 import { UnionStats } from '/server/interface';
 
-type PathsItem = [
+export type PathsItem = [
   // Output path.
   outputPath: string,
   // Public path.
