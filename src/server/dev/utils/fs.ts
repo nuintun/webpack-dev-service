@@ -4,11 +4,17 @@
 
 import webpack from 'webpack';
 import { PathLike } from 'node:fs';
-import { createFsFromVolume, IStatsFs, Volume } from 'memfs';
+import { createFsFromVolume, Volume } from 'memfs';
 
 type Position = number | bigint | null;
 
 type OpenMode = string | number | undefined;
+
+export interface Stats {
+  size: number;
+  mtime: Date;
+  isDirectory(): boolean;
+}
 
 interface Callback<T extends unknown[] = []> {
   (error?: Error | null, ...rest: T): void;
@@ -43,7 +49,7 @@ export function createMemfs(): FileSystem {
  * @param fs The file system to used.
  * @param path The file path.
  */
-export function stat(fs: FileSystem, path: string): Promise<IStatsFs | null> {
+export function stat(fs: FileSystem, path: string): Promise<Stats | null> {
   return new Promise(resolve => {
     fs.stat(path, (error, stats) => {
       resolve(error != null ? null : (stats ?? null));
