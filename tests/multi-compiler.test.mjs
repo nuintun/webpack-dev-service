@@ -227,9 +227,9 @@ test('MultiCompiler serves shared public paths and prefers the most specific pre
         mode: 'development',
         entry: join(root, `${name}.js`),
         output: {
-          path: outputPath,
           filename,
-          publicPath
+          publicPath,
+          path: outputPath
         }
       }))
     );
@@ -272,8 +272,8 @@ test('MultiCompiler serves shared public paths and prefers the most specific pre
 test('MultiCompiler refreshes hash-based public paths after recompilation', async () => {
   let appServer;
   let middleware;
-  let resolveNextStats;
   let initialHash;
+  let resolveNextStats;
 
   const statsResults = [];
   const nextStats = new Promise(resolve => {
@@ -304,8 +304,8 @@ test('MultiCompiler refreshes hash-based public paths after recompilation', asyn
     });
 
     middleware = await server(compiler, {
-      hot: false,
       fs,
+      hot: false,
       onCompilationDone(stats) {
         statsResults.push(stats);
 
