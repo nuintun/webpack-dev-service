@@ -39,7 +39,7 @@ export function getWebCompilers(compiler: UnionCompiler): webpack.Compiler[] {
   return compiler.platform.web ? [compiler] : [];
 }
 
-export function toStatsPreset(stats?: StatsOptions): rspack.StatsOptions {
+export function toStatsPreset(stats?: StatsOptions): webpack.StatsOptions {
   if (stats == null) {
     return { preset: 'normal' };
   } else if (isString(stats)) {
