@@ -3,7 +3,7 @@
  */
 
 import { Context } from 'koa';
-import { Stats } from 'node:fs';
+import { IStatsFs } from 'memfs';
 import { Buffer } from 'node:buffer';
 import parseRange from 'range-parser';
 import { getRandomValues } from 'node:crypto';
@@ -59,7 +59,7 @@ export function isConditionalGET({ request }: Context): boolean {
  * @description Generate a weak entity tag from file stats.
  * @param stats The file stats.
  */
-export function createETag(stats: Stats): string {
+export function createETag(stats: IStatsFs): string {
   return `W/"${stats.size.toString(16)}-${stats.mtime.getTime().toString(16)}"`;
 }
 
@@ -154,7 +154,7 @@ export function isPreconditionFailed({ request, response }: Context): boolean {
  * @param context The koa context.
  * @param stats The file stats.
  */
-export function parseRanges(context: Context, stats: Stats): -1 | Range[] {
+export function parseRanges(context: Context, stats: IStatsFs): -1 | Range[] {
   const { size } = stats;
   const { request, response } = context;
 
