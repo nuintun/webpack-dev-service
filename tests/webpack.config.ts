@@ -68,8 +68,8 @@ const compiler = webpack({
       {
         oneOf: [
           {
-            test: /\\.[jt]sx?$/i,
-            exclude: /[\\\\/]node_modules[\\\\/]/,
+            test: /\.[jt]sx?$/i,
+            exclude: /[\\/]node_modules[\\/]/,
             use: [
               {
                 loader: 'swc-loader',
@@ -95,7 +95,7 @@ const compiler = webpack({
           },
           {
             test: /\\.css$/i,
-            exclude: /[\\\\/]node_modules[\\\\/]/,
+            exclude: /[\\/]node_modules[\\/]/,
             use: [
               {
                 loader: MiniCssExtractPlugin.loader
@@ -115,9 +115,9 @@ const compiler = webpack({
             ]
           },
           {
-            test: /\\.(svg|mp4)$/i,
+            test: /\.(svg|mp4)$/i,
             type: 'asset/resource',
-            exclude: /[\\\\/]node_modules[\\\\/]/
+            exclude: /[\\/]node_modules[\\/]/
           }
         ]
       }
@@ -184,5 +184,5 @@ app.on('error', error => {
 });
 
 app.listen(port, () => {
-  server.logger.info(`server run at: \\x1b[36mhttp://127.0.0.1:${port}\\x1b[0m`);
+  server.logger.info(`server run at: \x1b[36mhttp://127.0.0.1:${port}\x1b[0m`);
 });
