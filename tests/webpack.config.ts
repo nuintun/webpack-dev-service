@@ -31,7 +31,7 @@ const HTTP_CLIENT_ERROR_CODES = new Set([
   'ERR_STREAM_PREMATURE_CLOSE' // Stream closed before finishing.
 ]);
 
-const entryHTML = resolve('wwwroot/public/index.html');
+const entryHTML = resolve('wwwroot/index.html');
 
 function createMemfs() {
   const volume = new Volume();
@@ -43,7 +43,7 @@ const html = {
   xhtml: true,
   minify: false,
   title: 'Webpack',
-  filename: 'index.html',
+  filename: entryHTML,
   template: resolve('index.ejs'),
   templateParameters: { lang: 'en' },
   favicon: resolve('src/images/favicon.ico'),
@@ -56,6 +56,7 @@ const compiler = webpack({
   context: resolve('src'),
   entry: resolve('src/index.tsx'),
   output: {
+    allowOutside: [resolve('wwwroot')],
     publicPath: '/public/',
     filename: `js/[name].js`,
     chunkFilename: `js/[name].js`,
@@ -67,8 +68,8 @@ const compiler = webpack({
       {
         oneOf: [
           {
-            test: /\.[jt]sx?$/i,
-            exclude: /[\\/]node_modules[\\/]/,
+            test: /\\.[jt]sx?$/i,
+            exclude: /[\\\\/]node_modules[\\\\/]/,
             use: [
               {
                 loader: 'swc-loader',
@@ -93,8 +94,8 @@ const compiler = webpack({
             ]
           },
           {
-            test: /\.css$/i,
-            exclude: /[\\/]node_modules[\\/]/,
+            test: /\\.css$/i,
+            exclude: /[\\\\/]node_modules[\\\\/]/,
             use: [
               {
                 loader: MiniCssExtractPlugin.loader
@@ -114,9 +115,9 @@ const compiler = webpack({
             ]
           },
           {
-            test: /\.(svg|mp4)$/i,
+            test: /\\.(svg|mp4)$/i,
             type: 'asset/resource',
-            exclude: /[\\/]node_modules[\\/]/
+            exclude: /[\\\\/]node_modules[\\\\/]/
           }
         ]
       }
@@ -183,5 +184,5 @@ app.on('error', error => {
 });
 
 app.listen(port, () => {
-  server.logger.info(`server run at: \x1b[36mhttp://127.0.0.1:${port}\x1b[0m`);
+  server.logger.info(`server run at: \\x1b[36mhttp://127.0.0.1:${port}\\x1b[0m`);
 });
