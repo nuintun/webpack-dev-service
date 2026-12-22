@@ -4,54 +4,71 @@
 
 import { Middleware } from 'koa';
 import { Service } from './Service';
-import { ready } from './utils/ready';
 import { decodeURI } from './utils/http';
 import { getPaths } from './utils/paths';
 import { UnionStats } from '/server/interface';
 import { Context, FileService } from './interface';
 
-function getFileServices(context: Context, stats: UnionStats): FileService[] {
+type FileServices = {
+  services: FileService[];
+  paths: ReturnType<typeof getPaths>;
+};
+
+function getFileServices(context: Context, stats: UnionStats): FileServices {
   const { options } = context;
   const paths = getPaths(stats);
   const services: FileService[] = [];
 
   // Get the file services.
   for (const [outputPath, publicPath] of paths) {
-    services.push([publicPath, new Service(outputPath, options)]);
+    services.push([publicPath, new Service(outputPath, publicPath, options)]);
   }
 
-  // Return services.
-  return services;
-}
+  // Sort by public path specificity.
+  services.sort(([left], [right]) => right.length - left.length);
 
-function getFileServicesAsync(context: Context): Promise<FileService[]> {
-  return new Promise(resolve => {
-    const { stats } = context;
-
-    // If stats exists, resolve immediately.
-    if (stats) {
-      resolve(getFileServices(context, stats));
-    } else {
-      // Otherwise, wait until bundle finished.
-      ready(context, stats => {
-        resolve(getFileServices(context, stats));
-      });
-    }
-  });
+  // Return file services.
+  return {
+    paths,
+    services
+  };
 }
 
 export async function middleware(context: Context): Promise<Middleware> {
   // Get the file services.
-  const services = await getFileServicesAsync(context);
+  const stats =
+    context.stats ??
+    (await new Promise<UnionStats>(resolve => {
+      context.callbacks.push(resolve);
+    }));
+  let fileServices = getFileServices(context, stats);
 
   // Middleware.
-  return async (context, next) => {
-    const { request } = context;
+  return async (ctx, next) => {
+    const { stats } = context;
+
+    if (stats != null) {
+      const paths = getPaths(stats);
+
+      if (
+        paths.length !== fileServices.paths.length ||
+        paths.some(([outputPath, publicPath], index) => {
+          const currentPath = fileServices.paths[index];
+          const [currentOutputPath, currentPublicPath] = currentPath ?? [];
+
+          return outputPath !== currentOutputPath || publicPath !== currentPublicPath;
+        })
+      ) {
+        fileServices = getFileServices(context, stats);
+      }
+    }
+
+    const { request } = ctx;
     const pathname = decodeURI(request.path);
 
     // Pathname decode failed or includes null byte(s).
     if (pathname === -1 || pathname.includes('\0')) {
-      return context.throw(400);
+      return ctx.throw(400);
     }
 
     // Get request method.
@@ -60,8 +77,8 @@ export async function middleware(context: Context): Promise<Middleware> {
     // Only support GET and HEAD (405).
     if (method === 'GET' || method === 'HEAD') {
       // Try to respond.
-      for (const [publicPath, service] of services) {
-        if (await service.respond(context, pathname, publicPath)) {
+      for (const [, service] of fileServices.services) {
+        if (await service.respond(ctx, pathname)) {
           return;
         }
       }

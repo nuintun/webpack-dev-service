@@ -43,6 +43,7 @@ export interface Options {
  */
 export class Service {
   readonly #root: string;
+  readonly #publicPath: string;
   readonly #options: Options & {
     fs: FileSystem;
     ignore: IgnoreFunction;
@@ -54,10 +55,12 @@ export class Service {
    * @constructor
    * @description Create file service.
    * @param root The file service root.
+   * @param publicPath The public path.
    * @param options The file service options.
    */
-  constructor(root: string, options: Options) {
+  constructor(root: string, publicPath: string, options: Options) {
     this.#root = unixify(resolve(root));
+    this.#publicPath = publicPath.endsWith('/') ? publicPath : publicPath + '/';
 
     const { ignore, headers, highWaterMark = 65536 } = options;
 
@@ -128,20 +131,19 @@ export class Service {
    * @description Respond file.
    * @param context The koa context.
    * @param pathname The pathname.
-   * @param publicPath The public path.
    */
-  public async respond(context: Context, pathname: string, publicPath: string): Promise<boolean> {
+  public async respond(context: Context, pathname: string): Promise<boolean> {
     // Check public path.
+    const publicPath = this.#publicPath;
+
     if (!pathname.startsWith(publicPath)) {
       return false;
     }
 
     // Get root path.
     const root = this.#root;
-    // Slice length.
-    const { length } = publicPath;
     // Real pathname.
-    const realpath = pathname.slice(length);
+    const realpath = pathname.slice(publicPath.length);
     // Get path of file.
     const path = unixify(join(root, realpath));
 
