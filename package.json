@@ -2,6 +2,31 @@
   "name": "webpack-dev-service",
   "version": "0.18.1",
   "description": "A koa 2 middleware for webpack development and hot reloading.",
+  "keywords": [
+    "dev",
+    "koa",
+    "middleware",
+    "server",
+    "webpack"
+  ],
+  "homepage": "https://github.com/nuintun/webpack-dev-service#readme",
+  "bugs": {
+    "url": "https://github.com/nuintun/webpack-dev-service/issues"
+  },
+  "license": "MIT",
+  "author": {
+    "name": "nuintun",
+    "email": "nuintun@qq.com"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/nuintun/webpack-dev-service.git"
+  },
+  "files": [
+    "cjs",
+    "esm",
+    "global.d.ts"
+  ],
   "type": "module",
   "sideEffects": [
     "esm/client/main.js",
@@ -19,34 +44,6 @@
       "default": "./esm/client/index.js"
     }
   },
-  "files": [
-    "cjs",
-    "esm",
-    "global.d.ts"
-  ],
-  "engines": {
-    "node": ">=18.0.0"
-  },
-  "repository": {
-    "type": "git",
-    "url": "git+https://github.com/nuintun/webpack-dev-service.git"
-  },
-  "keywords": [
-    "dev",
-    "koa",
-    "server",
-    "webpack",
-    "middleware"
-  ],
-  "author": {
-    "name": "nuintun",
-    "email": "nuintun@qq.com"
-  },
-  "license": "MIT",
-  "bugs": {
-    "url": "https://github.com/nuintun/webpack-dev-service/issues"
-  },
-  "homepage": "https://github.com/nuintun/webpack-dev-service#readme",
   "scripts": {
     "lint": "tsc --noEmit",
     "pretest": "pnpm build",
@@ -99,5 +96,8 @@
   "peerDependencies": {
     "koa": ">=2.0.0",
     "webpack": ">=5.92.0"
+  },
+  "engines": {
+    "node": ">=18.0.0"
   }
 }
