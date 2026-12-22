@@ -3,10 +3,9 @@
  */
 
 import { Context } from 'koa';
-import { IStatsFs } from 'memfs';
 import { ReadStream } from './ReadStream';
 import { isFunction } from '/server/utils';
-import { FileSystem, stat } from './utils/fs';
+import { FileSystem, Stats, stat } from './utils/fs';
 import { extname, join, resolve } from 'node:path';
 import { hasTrailingSlash, isOutRoot, unixify } from './utils/path';
 import { createETag, isConditionalGET, isPreconditionFailed, parseRanges } from './utils/http';
@@ -20,11 +19,11 @@ interface IgnoreFunction {
 }
 
 interface HighWaterMarkFunction {
-  (path: string, stats: IStatsFs): Promise<number> | number;
+  (path: string, stats: Stats): Promise<number> | number;
 }
 
 interface HeadersFunction {
-  (path: string, stats: IStatsFs): Promise<Headers | void> | Headers | void;
+  (path: string, stats: Stats): Promise<Headers | void> | Headers | void;
 }
 
 export interface Options {
@@ -79,7 +78,7 @@ export class Service {
    * @param path The file path.
    * @param stats The file stats.
    */
-  async #setupHeaders({ response }: Context, path: string, stats: IStatsFs): Promise<void> {
+  async #setupHeaders({ response }: Context, path: string, stats: Stats): Promise<void> {
     const options = this.#options;
 
     // Set status.
