@@ -309,7 +309,7 @@ test('MultiCompiler refreshes hash-based public paths after recompilation', asyn
       onCompilationDone(stats) {
         statsResults.push(stats);
 
-        if (initialHash != null && stats.hash !== initialHash) {
+        if (statsResults.length > 1 && stats.hash !== initialHash) {
           resolveNextStats(stats);
         }
       }
