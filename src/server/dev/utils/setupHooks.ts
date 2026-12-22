@@ -4,8 +4,8 @@
 
 import webpack from 'webpack';
 import supportsColor from 'supports-color';
-import { StatsOptions, UnionStats } from '/server/interface';
 import { InitialContext } from '/server/dev/interface';
+import { StatsOptions, UnionStats } from '/server/interface';
 import { isMultiCompiler, PLUGIN_NAME, toStatsPreset } from '/server/utils';
 
 function normalizeStatsOptions(statsOptions?: StatsOptions): webpack.StatsOptions {

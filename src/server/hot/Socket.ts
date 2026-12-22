@@ -2,10 +2,10 @@
  * @module Socket
  */
 
+import webpack from 'webpack';
 import { Context } from 'koa';
 import { Buffer } from 'node:buffer';
 import { Messages } from './Message';
-import webpack from 'webpack';
 import { fileURLToPath } from 'node:url';
 import { randomUUID } from 'node:crypto';
 import { dirname, resolve } from 'node:path';

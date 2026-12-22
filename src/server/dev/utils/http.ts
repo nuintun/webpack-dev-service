@@ -2,9 +2,9 @@
  * @module http
  */
 
+import { Stats } from './fs';
 import { Context } from 'koa';
 import { Buffer } from 'node:buffer';
-import { Stats } from './fs';
 import parseRange from 'range-parser';
 import { getRandomValues } from 'node:crypto';
 

@@ -2,8 +2,8 @@
  * @module setupWriteToDisk
  */
 
-import { dirname } from 'node:path';
 import webpack from 'webpack';
+import { dirname } from 'node:path';
 import { mkdir, writeFile } from 'node:fs';
 import { GetProp } from '/server/interface';
 import { InitialContext, Options } from '/server/dev/interface';

@@ -2,8 +2,8 @@
  * @module client
  */
 
-import { emit } from './events';
 import webpack from 'webpack';
+import { emit } from './events';
 import { Overlay } from './ui/Overlay';
 import { Progress } from './ui/Progress';
 import { GetProp } from '/server/interface';

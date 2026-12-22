@@ -5,8 +5,8 @@
 import { Context } from 'koa';
 import { ReadStream } from './ReadStream';
 import { isFunction } from '/server/utils';
-import { FileSystem, Stats, stat } from './utils/fs';
 import { extname, join, resolve } from 'node:path';
+import { FileSystem, Stats, stat } from './utils/fs';
 import { hasTrailingSlash, isOutRoot, unixify } from './utils/path';
 import { createETag, isConditionalGET, isPreconditionFailed, parseRanges } from './utils/http';
 

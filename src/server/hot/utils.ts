@@ -2,8 +2,8 @@
  * @module utils
  */
 
-import { Context } from 'koa';
 import webpack from 'webpack';
+import { Context } from 'koa';
 import { toStatsPreset } from '/server/utils';
 import { NormalizedOptions, Options } from './interface';
 
