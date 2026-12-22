@@ -94,7 +94,7 @@ const compiler = webpack({
             ]
           },
           {
-            test: /\\.css$/i,
+            test: /\.css$/i,
             exclude: /[\\/]node_modules[\\/]/,
             use: [
               {
