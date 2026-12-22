@@ -56,11 +56,11 @@ const compiler = webpack({
   context: resolve('src'),
   entry: resolve('src/index.tsx'),
   output: {
-    allowOutside: [resolve('wwwroot')],
     publicPath: '/public/',
     filename: `js/[name].js`,
     chunkFilename: `js/[name].js`,
     path: resolve('wwwroot/public'),
+    allowOutside: [resolve('wwwroot')],
     assetModuleFilename: `[path][name][ext]`
   },
   module: {
