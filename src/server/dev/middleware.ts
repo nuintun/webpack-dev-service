@@ -14,6 +14,28 @@ type FileServices = {
   paths: ReturnType<typeof getPaths>;
 };
 
+function getStats(context: Context): Promise<UnionStats> {
+  const { stats } = context;
+
+  if (stats != null) {
+    return Promise.resolve(stats);
+  }
+
+  return new Promise(resolve => {
+    const ready = (): void => {
+      const { stats } = context;
+
+      if (stats != null) {
+        resolve(stats);
+      } else {
+        context.callbacks.push(ready);
+      }
+    };
+
+    context.callbacks.push(ready);
+  });
+}
+
 function getFileServices(context: Context, stats: UnionStats): FileServices {
   const { options } = context;
   const paths = getPaths(stats);
@@ -36,31 +58,24 @@ function getFileServices(context: Context, stats: UnionStats): FileServices {
 
 export async function middleware(context: Context): Promise<Middleware> {
   // Get the file services.
-  const stats =
-    context.stats ??
-    (await new Promise<UnionStats>(resolve => {
-      context.callbacks.push(resolve);
-    }));
+  const stats = await getStats(context);
   let fileServices = getFileServices(context, stats);
 
   // Middleware.
   return async (ctx, next) => {
-    const { stats } = context;
+    const stats = await getStats(context);
+    const paths = getPaths(stats);
 
-    if (stats != null) {
-      const paths = getPaths(stats);
+    if (
+      paths.length !== fileServices.paths.length ||
+      paths.some(([outputPath, publicPath], index) => {
+        const currentPath = fileServices.paths[index];
+        const [currentOutputPath, currentPublicPath] = currentPath ?? [];
 
-      if (
-        paths.length !== fileServices.paths.length ||
-        paths.some(([outputPath, publicPath], index) => {
-          const currentPath = fileServices.paths[index];
-          const [currentOutputPath, currentPublicPath] = currentPath ?? [];
-
-          return outputPath !== currentOutputPath || publicPath !== currentPublicPath;
-        })
-      ) {
-        fileServices = getFileServices(context, stats);
-      }
+        return outputPath !== currentOutputPath || publicPath !== currentPublicPath;
+      })
+    ) {
+      fileServices = getFileServices(context, stats);
     }
 
     const { request } = ctx;
