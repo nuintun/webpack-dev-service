@@ -3,7 +3,8 @@
  */
 
 import webpack from 'webpack';
-import { UnionStats } from '/server/interface';
+import { getCompilers } from '/server/utils';
+import { UnionCompiler, UnionStats } from '/server/interface';
 
 type PathsItem = [
   // Output path.
@@ -44,12 +45,20 @@ function getOutputPath(compilation: webpack.Compilation): string {
   return compilation.getPath(path ?? '');
 }
 
-export function getPaths(stats: UnionStats): PathsItem[] {
+export function getPaths(stats: UnionStats, compiler: UnionCompiler): PathsItem[] {
   const paths: PathsItem[] = [];
   const childStats = getStats(stats);
+  const compilers = getCompilers(compiler);
 
   // Get the paths.
-  for (const { compilation } of childStats) {
+  for (const [index, { compilation }] of childStats.entries()) {
+    const childCompiler = compilers[index];
+
+    // Skip non-web compilers when platform information is available.
+    if (childCompiler?.platform != null && childCompiler.platform.web !== true) {
+      continue;
+    }
+
     const outputPath = getOutputPath(compilation);
     const publicPath = getPublicPath(compilation);
 
