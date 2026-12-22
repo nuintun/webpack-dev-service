@@ -1,8 +1,8 @@
 import Koa from 'koa';
+import webpack from 'webpack';
 import { join } from 'node:path';
 import { test } from 'node:test';
 import { tmpdir } from 'node:os';
-import webpack from 'webpack';
 import assert from 'node:assert/strict';
 import { server } from '../esm/server/index.js';
 import { createFsFromVolume, Volume } from 'memfs';
